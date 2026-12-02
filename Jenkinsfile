@@ -36,15 +36,19 @@ pipeline {
         }
     }
 
-    post {
-        always {
-            junit 'reports/test-results.xml'
-        }
-        success {
-            echo 'All tests passed successfully!'
-        }
-        failure {
-            echo 'Pipeline failed. Check the console output.'
-        }
+}
+
+post {
+    always {
+        junit 'reports/test-results.xml'
+
+        archiveArtifacts artifacts: 'reports/*.xml',
+                         fingerprint: true
+    }
+    success {
+        echo 'All tests passed successfully!'
+    }
+    failure {
+        echo 'Pipeline failed. Check the console output.'
     }
 }

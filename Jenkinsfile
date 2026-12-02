@@ -28,19 +28,23 @@ pipeline {
             }
         }
 
-        stage('Run Tests in Parallel') {
-            steps {
-                bat 'if not exist reports mkdir reports'
+        stage('Run Matrix Tests') {
+            matrix {
+                axes {
+                    axis {
+                        name 'TEST_SUITE'
+                        values 'inventory', 'validation'
+                    }
+                }
 
-                script {
-                    parallel(
-                        'Inventory Tests': {
-                            bat 'jenkins-venv\\Scripts\\python.exe -m pytest tests/test_inventory.py -v --junitxml=reports\\inventory-results.xml'
-                        },
-                        'Validation Tests': {
-                            bat 'jenkins-venv\\Scripts\\python.exe -m pytest tests/test_validation.py -v --junitxml=reports\\validation-results.xml'
+                stages {
+                    stage('Execute Tests') {
+                        steps {
+                            bat 'if not exist reports mkdir reports'
+
+                            bat 'jenkins-venv\\Scripts\\python.exe -m pytest tests/test_%TEST_SUITE%.py -v --junitxml=reports\\%TEST_SUITE%-results.xml'
                         }
-                    )
+                    }
                 }
             }
         }
@@ -55,11 +59,11 @@ pipeline {
         }
 
         success {
-            echo 'All parallel tests passed successfully!'
+            echo 'All matrix tests passed successfully!'
         }
 
         failure {
-            echo 'Pipeline failed. Check the console output.'
+            echo 'Matrix pipeline failed. Check the console output.'
         }
     }
 }

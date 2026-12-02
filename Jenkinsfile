@@ -28,24 +28,36 @@ pipeline {
             }
         }
 
-        stage('Run Tests') {
+        stage('Run Tests in Parallel') {
             steps {
                 bat 'if not exist reports mkdir reports'
-                bat 'jenkins-venv\\Scripts\\python.exe -m pytest tests/ -v --junitxml=reports\\test-results.xml'
+
+                script {
+                    parallel(
+                        'Inventory Tests': {
+                            bat 'jenkins-venv\\Scripts\\python.exe -m pytest tests/test_inventory.py -v --junitxml=reports\\inventory-results.xml'
+                        },
+                        'Validation Tests': {
+                            bat 'jenkins-venv\\Scripts\\python.exe -m pytest tests/test_validation.py -v --junitxml=reports\\validation-results.xml'
+                        }
+                    )
+                }
             }
         }
     }
 
     post {
         always {
-            junit 'reports/test-results.xml'
+            junit 'reports/*.xml'
 
             archiveArtifacts artifacts: 'reports/*.xml',
                              fingerprint: true
         }
+
         success {
-            echo 'All tests passed successfully!'
+            echo 'All parallel tests passed successfully!'
         }
+
         failure {
             echo 'Pipeline failed. Check the console output.'
         }

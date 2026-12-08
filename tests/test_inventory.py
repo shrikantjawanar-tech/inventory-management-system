@@ -1,6 +1,4 @@
-
 from app.inventory import Inventory
-
 
 def test_add_product():
     inventory = Inventory()
